@@ -71,12 +71,11 @@ function createMatrix(w, h) {
 
 function rotate(matrix, dir) {
   const size = matrix.length;
-  const rotated = matrix.map((row, y) => row.map((_, x) => matrix[size - x - 1][y]));
   if (dir > 0) {
-    return rotated;
+    return matrix.map((row, y) => row.map((_, x) => matrix[size - x - 1][y]));
   }
   // Counter-clockwise rotation
-  return rotated.map((row, y) => row.map((_, x) => rotated[size - x - 1][y]));
+  return matrix.map((row, y) => row.map((_, x) => matrix[x][size - y - 1]));
 }
 
 function cloneMatrix(matrix) {
@@ -353,6 +352,12 @@ const game = new Game();
 
 document.addEventListener("keydown", (event) => {
   if (!game.running) return;
+  if (game.paused) {
+    if (["Escape", "p", "P"].includes(event.key)) game.togglePause();
+    // The start button keeps focus after a click, so Space would restart the game.
+    if (event.key === " " && event.target !== resumeButton) event.preventDefault();
+    return;
+  }
   switch (event.key) {
     case "ArrowLeft":
     case "a":
@@ -373,11 +378,15 @@ document.addEventListener("keydown", (event) => {
     case "ArrowUp":
     case "w":
     case "W":
+    case "x":
+    case "X":
       event.preventDefault();
       game.rotate(1);
       break;
     case "q":
     case "Q":
+    case "z":
+    case "Z":
       game.rotate(-1);
       break;
     case " ":
